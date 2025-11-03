@@ -1,0 +1,36 @@
+// sbox_tx.sv
+// This transaction item defines the data for our test.
+
+class sbox_tx extends uvm_sequence_item;
+
+    // --- Inputs ---
+    rand bit [7:0] x; // The "real" unmasked data
+    rand bit [7:0] m; // The 8-bit mask
+    
+    // --- Calculated Inputs (sent by Driver) ---
+    bit [7:0] x_m; // The masked input (x ^ m)
+    
+    // --- Output (captured by Monitor) ---
+    bit [7:0] y_m; // The masked output from the DUT
+
+    // UVM Factory Registration
+    `uvm_object_utils_begin(sbox_tx)
+        `uvm_field_int(x, UVM_ALL_ON)
+        `uvm_field_int(m, UVM_ALL_ON)
+        `uvm_field_int(x_m, UVM_ALL_ON)
+        `uvm_field_int(y_m, UVM_ALL_ON)
+    `uvm_object_utils_end
+
+    // Constructor
+    function new(string name = "sbox_tx");
+        super.new(name);
+    endfunction
+    
+    // pre_do: Called before randomization.
+    // We use this to calculate the masked input 'x_m'
+    // *after* 'x' and 'm' have been randomized by the sequence.
+    virtual function void pre_do(bit is_item);
+        x_m = x ^ m;
+    endfunction : pre_do
+
+endclass : sbox_tx
